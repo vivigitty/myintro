@@ -206,13 +206,14 @@ a{color:inherit}
     var d={company:form.company.value.trim(),contact:form.contact.value.trim(),ask:form.ask.value.trim(),best_time:form.best_time.value.trim()};
     if(form._honey.value){return;}
     if(!d.company||!d.contact){say('Please add your company name and an email or phone number.','err');return;}
-    d._subject='New enquiry from '+d.company;d._captcha='false';d._template='table';
+    var payload={access_key:'37a26b45-b362-479e-b468-add5f331792e',subject:'New enquiry from '+d.company,from_name:'MyIntro website',company:d.company,contact:d.contact,ask:d.ask||'(none)',best_time:d.best_time||'(none)'};
     btn.disabled=true;say('Sending...','');
-    fetch('https://formsubmit.co/ajax/marginNvelocity@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
-      .then(function(r){return r.json().then(function(j){if(!r.ok||j.success==='false'||j.success===false){throw new Error(j.message||'failed');}});})
+    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort();},15000);
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload),signal:ctl.signal})
+      .then(function(r){return r.json().then(function(j){if(!r.ok||!j.success){throw new Error(j.message||'failed');}});})
       .then(function(){form.reset();say('Thank you. Your details have reached me and I will be in touch soon.','ok');})
       .catch(function(){say('Could not send from here. Please email marginNvelocity@gmail.com directly.','err');})
-      .then(function(){btn.disabled=false;});
+      .then(function(){clearTimeout(to);btn.disabled=false;});
   });
   var vids=[].slice.call(document.querySelectorAll('video[data-autoplay]'));
   if(!('IntersectionObserver' in window)) return;
